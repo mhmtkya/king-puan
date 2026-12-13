@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>King Puan Tablosu</title>
+<meta name="theme-color" content="#0d0e10">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♛</text></svg>">
+<style>
+  :root{
+    --felt:#0d0e10; --felt2:#1a1c20; --surface:#16181b; --surface2:#24272c; --surface3:#30343a;
+    --text:#ecebe8; --muted:#9a9ea6; --line:rgba(255,255,255,.09);
+    --red:#ff8a7a; --gold:#d8b23a; --plus:#7fe0a8; --danger:#b3261e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(ellipse at top,var(--felt2),var(--felt) 70%) fixed;color:var(--text);
+    padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+  header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:.5px}
+  header h1 span{color:var(--gold)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 12px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);margin-bottom:12px}
+  h2{font-family:Georgia,serif;font-size:17px;margin:0 0 10px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;color:var(--text)}
+  .btn{background:var(--surface3);color:var(--text);padding:12px 16px;font-weight:600}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.gold{background:var(--gold);color:#1d1a16}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.3);padding:8px 12px;font-size:14px}
+  .btn.light{background:var(--surface2)}
+  .btn.danger{background:var(--danger);color:#fff}
+  input[type=text]{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--felt);color:var(--text);margin-bottom:8px}
+  input::placeholder{color:var(--muted)}
+  input:focus{outline:2px solid var(--gold);outline-offset:-1px}
+  b{color:#fff}
+  /* Totals */
+  .totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
+  .tot{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25);position:relative}
+  .tot .n{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tot .s{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tot .q{font-size:11px;color:var(--muted);margin-top:2px}
+  .tot.lead{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 4px 14px rgba(0,0,0,.25)}
+  .tot.lead::before{content:"♛";position:absolute;top:-12px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:18px}
+  .neg{color:var(--red)} .pos{color:var(--plus)}
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+  th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  tbody tr{cursor:pointer} tbody tr:hover{background:rgba(255,255,255,.04)}
+  .gname{font-weight:600}.gsub{font-size:11px;color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:20px 0;font-size:14px}
+  .remain{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;padding:5px 9px;border-radius:999px;background:var(--surface2)}
+  .chip.done{opacity:.4;text-decoration:line-through}
+  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
+    padding:15px 28px;font-size:17px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .banner{text-align:center;font-family:Georgia,serif;font-size:19px;border-color:var(--gold)}
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .modal.open{display:flex}
+  .sheet{background:var(--surface);border:1px solid var(--line);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  @media(min-width:600px){.modal{align-items:center}.sheet{border-radius:18px}}
+  .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 6px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .games{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .opt{background:var(--surface2);padding:10px 4px;font-size:14px;line-height:1.2}
+  .opt small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .opt.sel{background:var(--text);color:var(--felt)} .opt.sel small{color:#55585e}
+  .opt.koz.sel{background:var(--gold);color:#1d1a16} .opt.koz.sel small{color:#1d1a16}
+  .opt:disabled{opacity:.3;cursor:not-allowed}
+  .row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .row .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .pt{width:64px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .step{display:flex;align-items:center;gap:4px}
+  .step button{width:40px;height:40px;background:var(--surface2);font-size:20px;font-weight:700}
+  .step button:disabled{opacity:.3}
+  .step .v{width:30px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .status{margin:10px 0;font-size:14px;text-align:center}
+  .actions{display:flex;gap:8px;margin-top:10px}.actions .btn{flex:1}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1><span>♛</span> King Puan</h1>
+  <button class="btn ghost" id="newGameBtn" hidden>Yeni Oyun</button>
+</header>
+<main class="wrap" id="app"></main>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const GAMES = {
+  el:     {name:'El Almaz',    per:-50,  total:13, unit:'el'},
+  kupa:   {name:'Kupa Almaz',  per:-30,  total:13, unit:'kupa'},
+  erkek:  {name:'Erkek Almaz', per:-60,  total:8,  unit:'K/J'},
+  kiz:    {name:'Kız Almaz',   per:-100, total:4,  unit:'kız'},
+  rifki:  {name:'Rıfkı',       per:-320, total:1,  unit:'rıfkı'},
+  soniki: {name:'Son İki',     per:-180, total:2,  unit:'el'},
+  koz:    {name:'Koz',         per:50,   total:13, unit:'el'},
+};
+const CEZA = ['el','kupa','erkek','kiz','rifki','soniki'];
+const MAX_CEZA_TYPE = 2, MAX_CEZA_PLAYER = 3, MAX_KOZ_PLAYER = 2, TOTAL_HANDS = 20;
+const KEY = 'king-puan-v1';
+
+let state = load() || {players:null, hands:[]};
+let draft = null; // {index, chooser, type, counts}
+
+function load(){ try{return JSON.parse(localStorage.getItem(KEY))}catch{return null} }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)) }
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n>0?'+':'') + n;
+const cls = n => n<0?'neg':n>0?'pos':'';
+
+const handScores = h => h.counts.map(c => c * GAMES[h.type].per);
+function totals(){
+  const t=[0,0,0,0];
+  state.hands.forEach(h => handScores(h).forEach((s,i)=>t[i]+=s));
+  return t;
+}
+// Usage counts, optionally ignoring one hand (the one being edited)
+function usage(skip=-1){
+  const type={}, ceza=[0,0,0,0], koz=[0,0,0,0];
+  state.hands.forEach((h,i)=>{
+    if(i===skip) return;
+    type[h.type]=(type[h.type]||0)+1;
+    (h.type==='koz'?koz:ceza)[h.chooser]++;
+  });
+  return {type, ceza, koz};
+}
+
+function render(){
+  const app = $('#app');
+  $('#newGameBtn').hidden = !state.players;
+  if(!state.players){
+    const prev = load()?.lastPlayers || ['','','',''];
+    app.innerHTML = `<div class="card">
+      <h2>Oyuncular</h2>
+      ${[0,1,2,3].map(i=>`<input type="text" id="p${i}" placeholder="${i+1}. oyuncu" value="${esc(prev[i]||'')}" maxlength="16">`).join('')}
+      <p style="font-size:13px;color:var(--muted);margin:4px 0 12px">Oturma sırasına göre girin — seçim sırası buna göre döner.</p>
+      <button class="btn gold" style="width:100%" id="startBtn">Oyunu Başlat</button>
+    </div>
+    <div class="card" style="font-size:14px">
+      <h2>Kurallar</h2>
+      20 el oynanır. Her oyuncu <b>3 ceza</b> ve <b>2 koz</b> seçer; her ceza oyunu toplamda en fazla <b>2 kez</b> oynanır.<br><br>
+      ${CEZA.map(k=>`${GAMES[k].name}: her ${GAMES[k].unit} <b>${GAMES[k].per}</b>`).join('<br>')}<br>
+      Koz: her el <b>+50</b>
+    </div>`;
+    $('#startBtn').onclick = () => {
+      const names = [0,1,2,3].map(i => $('#p'+i).value.trim() || `Oyuncu ${i+1}`);
+      state = {players:names, hands:[], lastPlayers:names};
+      save(); render();
+    };
+    return;
+  }
+
+  const t = totals(), u = usage(), n = state.hands.length;
+  const best = n ? Math.max(...t) : null;
+  const over = n >= TOTAL_HANDS;
+
+  app.innerHTML = `
+    ${over ? `<div class="card banner">🏆 Kazanan: <b>${t.map((s,i)=>s===best?esc(state.players[i]):null).filter(Boolean).join(', ')}</b> (${fmt(best)})</div>` : ''}
+    <div class="totals">${state.players.map((p,i)=>`
+      <div class="tot ${n && t[i]===best ? 'lead':''}">
+        <div class="n">${esc(p)}</div>
+        <div class="s ${cls(t[i])}">${fmt(t[i])}</div>
+        <div class="q">C ${u.ceza[i]}/3 · K ${u.koz[i]}/2</div>
+      </div>`).join('')}</div>
+    <div class="card">
+      <h2>Eller <span style="color:var(--muted);font-weight:400;font-size:14px">${n}/${TOTAL_HANDS}</span></h2>
+      ${n ? `<table>
+        <thead><tr><th>Oyun</th>${state.players.map(p=>`<th>${esc(p.slice(0,6))}</th>`).join('')}</tr></thead>
+        <tbody>${state.hands.map((h,i)=>{
+          const sc = handScores(h);
+          return `<tr data-i="${i}"><td><div class="gname">${i+1}. ${GAMES[h.type].name}</div><div class="gsub">${esc(state.players[h.chooser])}</div></td>
+            ${sc.map(s=>`<td class="${cls(s)}">${s||'·'}</td>`).join('')}</tr>`;
+        }).join('')}</tbody>
+      </table><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Düzeltmek için bir ele dokunun.</p>`
+      : `<div class="empty">Henüz el oynanmadı.</div>`}
+    </div>
+    <div class="card">
+      <h2>Kalan Cezalar</h2>
+      <div class="remain">${CEZA.map(k=>{
+        const left = MAX_CEZA_TYPE-(u.type[k]||0);
+        return `<span class="chip ${left?'':'done'}">${GAMES[k].name} ×${left}</span>`;
+      }).join('')}<span class="chip ${8-(u.type.koz||0)?'':'done'}">Koz ×${8-(u.type.koz||0)}</span></div>
+    </div>
+    ${over ? '' : `<button class="btn gold fab" id="addBtn">+ El Ekle</button>`}
+  `;
+  app.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => openHand(+tr.dataset.i));
+  if(!over) $('#addBtn').onclick = () => openHand(-1);
+}
+
+function openHand(index){
+  const h = index>=0 ? state.hands[index] : null;
+  draft = h ? {index, chooser:h.chooser, type:h.type, counts:[...h.counts]}
+            : {index:-1, chooser:state.hands.length % 4, type:null, counts:[0,0,0,0]};
+  if(!h) fixChooser();
+  renderSheet();
+  $('#modal').classList.add('open');
+}
+function closeSheet(){ $('#modal').classList.remove('open'); draft=null; }
+
+// If default chooser has nothing left to pick, move to next player who does
+function fixChooser(){
+  const u = usage();
+  for(let k=0;k<4;k++){
+    const p = (draft.chooser+k)%4;
+    if(u.ceza[p]<MAX_CEZA_PLAYER || u.koz[p]<MAX_KOZ_PLAYER){ draft.chooser=p; return; }
+  }
+}
+function allowed(type, chooser){
+  const u = usage(draft.index);
+  if(type==='koz') return u.koz[chooser] < MAX_KOZ_PLAYER;
+  return (u.type[type]||0) < MAX_CEZA_TYPE && u.ceza[chooser] < MAX_CEZA_PLAYER;
+}
+
+function renderSheet(){
+  const d = draft, g = d.type && GAMES[d.type];
+  if(d.type && !allowed(d.type, d.chooser)) { d.type=null; }
+  const sum = d.counts.reduce((a,b)=>a+b,0);
+  const u = usage(d.index);
+  $('#sheet').innerHTML = `
+    <h2>${d.index>=0 ? `${d.index+1}. eli düzenle` : `${state.hands.length+1}. el`}</h2>
+    <div class="lbl">Seçen oyuncu</div>
+    <div class="seg">${state.players.map((p,i)=>`<button class="opt ${d.chooser===i?'sel':''}" data-ch="${i}">${esc(p)}<small>C ${u.ceza[i]}/3 · K ${u.koz[i]}/2</small></button>`).join('')}</div>
+    <div class="lbl">Oyun</div>
+    <div class="games">${[...CEZA,'koz'].map(k=>`<button class="opt ${k==='koz'?'koz':''} ${d.type===k?'sel':''}" data-ty="${k}" ${allowed(k,d.chooser)?'':'disabled'}>
+      ${GAMES[k].name}<small>${k==='koz'?'+50 / el':GAMES[k].per+' · kalan '+(MAX_CEZA_TYPE-(u.type[k]||0))}</small></button>`).join('')}</div>
+    ${g ? `
+      <div class="lbl">Kim kaç ${g.unit} aldı?</div>
+      ${state.players.map((p,i)=>`<div class="row">
+        <div class="nm">${esc(p)}</div>
+        <div class="step"><button data-m="${i}" ${d.counts[i]?'':'disabled'}>−</button><div class="v">${d.counts[i]}</div><button data-p="${i}" ${sum<g.total?'':'disabled'}>+</button></div>
+        <div class="pt ${cls(d.counts[i]*g.per)}">${d.counts[i]?fmt(d.counts[i]*g.per):'0'}</div>
+      </div>`).join('')}
+      <div class="status">${sum===g.total ? '✔ Tamam' : `Dağıtılan <b>${sum}</b> / ${g.total} — kalan ${g.total-sum}`}
+        ${sum<g.total ? `<br><button class="btn light" style="margin-top:6px;padding:6px 10px;font-size:13px" id="restBtn">Kalanı tek oyuncuya ver…</button>`:''}</div>
+    ` : `<div class="status" style="color:var(--muted)">Bir oyun seçin.</div>`}
+    <div class="actions">
+      ${d.index>=0 ? `<button class="btn danger" id="delBtn">Sil</button>` : ''}
+      <button class="btn light" id="cancelBtn">Vazgeç</button>
+      <button class="btn" id="saveBtn" ${g && sum===g.total ? '' : 'disabled'}>Kaydet</button>
+    </div>`;
+
+  const sh = $('#sheet');
+  sh.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { d.chooser=+b.dataset.ch; renderSheet(); });
+  sh.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => {
+    if(d.type!==b.dataset.ty){ d.type=b.dataset.ty; d.counts=[0,0,0,0]; } renderSheet();
+  });
+  sh.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { d.counts[+b.dataset.p]++; renderSheet(); });
+  sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { d.counts[+b.dataset.m]--; renderSheet(); });
+  const rest = $('#restBtn');
+  if(rest) rest.onclick = () => {
+    rest.outerHTML = `<div class="seg" style="margin-top:6px">${state.players.map((p,i)=>`<button class="opt" data-r="${i}">${esc(p)}</button>`).join('')}</div>`;
+    sh.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { d.counts[+b.dataset.r] += g.total-sum; renderSheet(); });
+  };
+  $('#cancelBtn').onclick = closeSheet;
+  $('#saveBtn').onclick = () => {
+    const hand = {chooser:d.chooser, type:d.type, counts:d.counts};
+    if(d.index>=0) state.hands[d.index]=hand; else state.hands.push(hand);
+    save(); closeSheet(); render();
+  };
+  const del = $('#delBtn');
+  if(del) del.onclick = () => { if(confirm('Bu el silinsin mi?')){ state.hands.splice(d.index,1); save(); closeSheet(); render(); } };
+}
+
+$('#modal').onclick = e => { if(e.target.id==='modal') closeSheet(); };
+$('#newGameBtn').onclick = () => {
+  if(!confirm('Mevcut oyun silinip yeni oyun başlatılsın mı?')) return;
+  state = {players:null, hands:[], lastPlayers:state.players};
+  save(); render();
+};
+render();
+</script>
+</body>
+</html>
